@@ -1,0 +1,31 @@
+services:
+
+  api-clientesapp:
+    container_name: api-clientesapp
+    build:
+       context: .
+       dockerfile: ClientesApp.API/Dockerfile
+    ports:
+       - "8084:8080"
+    networks:
+      - clientesapp_network
+    depends_on:
+      - bd-clientesapp
+    environment:
+      - ConnectionStrings__ClientesApp=Data Source=bd-clientesapp,1433;Initial Catalog=master;User ID=sa;Password=Coti@2025;Encrypt=False
+
+  bd-clientesapp:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: bd-clientesapp
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Coti@2025
+    ports:
+      - "1434:1433"
+    networks:
+      - clientesapp_network
+    restart: always
+      
+networks:
+  clientesapp_network:
+    driver: bridge
